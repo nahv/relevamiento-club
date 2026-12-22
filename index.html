@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preguntas para la Comisión Directiva</title>
+<meta name="claude:search" content="Cuestionario breve para un directivo de un club deportivo: catorce preguntas de opción, una por pantalla, sobre socios, cobro de cuotas, accesos, entradas y prioridades. Al terminar arma un resumen de las respuestas para enviar por WhatsApp o copiar. Formulario de relevamiento, encuesta paso a paso, en español.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Una pregunta por pantalla, columna angosta arriba a la izquierda; la planilla
+   de respuestas se arma al final. Tinta verde oscuro, un solo acento césped. */
+:root {
+  --bg: #eef2ef;
+  --surface: #ffffff;
+  --ink: #12241c;
+  --muted: #56665e;
+  --line: rgba(18, 36, 28, 0.16);
+  --accent: #0f7a4a;
+  --accent-wash: rgba(15, 122, 74, 0.1);
+  --btn-bg: #12241c;
+  --btn-fg: #ffffff;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --gutter: clamp(20px, 5vw, 56px);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1512; --surface: #17211c; --ink: #e6ede8; --muted: #93a39a;
+    --line: rgba(255, 255, 255, 0.14); --accent: #4cc38a; --accent-wash: rgba(76, 195, 138, 0.14);
+    --btn-bg: #e6ede8; --btn-fg: #0e1512; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1512; --surface: #17211c; --ink: #e6ede8; --muted: #93a39a;
+  --line: rgba(255, 255, 255, 0.14); --accent: #4cc38a; --accent-wash: rgba(76, 195, 138, 0.14);
+  --btn-bg: #e6ede8; --btn-fg: #0e1512; color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 17px/1.5 var(--font-body); -webkit-font-smoothing: antialiased;
+  display: flex; flex-direction: column;
+}
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+h1:focus, h2:focus { outline: none; }
+
+.progreso { height: 4px; background: var(--line); flex: none; }
+.progreso span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 16px var(--gutter) 0; flex: none; font-size: 14px; color: var(--muted); }
+.top strong { font: 600 16px/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
+.cuenta { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.escena { flex: 1; padding: clamp(24px, 6vh, 72px) var(--gutter) 40px; }
+.paso { max-width: 640px; display: flex; flex-direction: column; gap: 18px; animation: entra 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes entra { from { opacity: 0.4; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.eyebrow { margin: 0; font: 600 14px/1 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); display: flex; gap: 10px; align-items: center; }
+.eyebrow .num { font-variant-numeric: tabular-nums; color: var(--muted); }
+.titulo { margin: 0; font: 700 clamp(30px, 6.5vw, 44px)/1.05 var(--font-display); letter-spacing: -0.005em; text-wrap: balance; }
+.titulo--xl { font-size: clamp(38px, 9vw, 64px); line-height: 1; }
+.ayuda, .bajada { margin: 0; color: var(--muted); max-width: 56ch; }
+.bajada { font-size: 18px; }
+
+.ops { display: grid; gap: 10px; margin-top: 4px; }
+.op {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  padding: 14px 16px; min-height: 54px; background: var(--surface);
+  border: 1.5px solid var(--line); border-radius: 12px; font-weight: 500;
+  transition: border-color 120ms, background 120ms, transform 120ms;
+}
+.op:hover { border-color: var(--accent); }
+.op:active { transform: scale(0.99); }
+.op[aria-checked="true"] { border-color: var(--accent); background: var(--accent-wash); }
+.marca { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font: 600 12px/1 var(--font-body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.ops[role="group"] .marca { border-radius: 6px; }
+.op[aria-checked="true"] .marca { background: var(--accent); border-color: var(--accent); color: var(--btn-fg); }
+.op[aria-checked="true"] .marca::before { content: "✓"; }
+.op[aria-checked="true"] .marca span { display: none; }
+
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campos { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.label { font-size: 14px; font-weight: 600; color: var(--muted); }
+.input { width: 100%; padding: 13px 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; }
+.input:focus { outline: none; border-color: var(--accent); }
+textarea.input { resize: vertical; min-height: 96px; }
+
+.nav { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.nav .hueco { flex: 1; }
+.btn { padding: 13px 22px; border-radius: 999px; border: 1.5px solid transparent; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.btn--primario { background: var(--btn-bg); color: var(--btn-fg); }
+.btn--primario:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn--acento { background: var(--accent); color: var(--btn-fg); }
+.btn--fantasma { background: transparent; border-color: var(--line); }
+.link { background: none; border: 0; padding: 8px 4px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+
+.datos { margin: 0; display: grid; gap: 0; border-top: 1.5px solid var(--ink); }
+.dato { display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; }
+.dato:not(:disabled):hover .v { color: var(--accent); }
+.dato:disabled { cursor: default; color: inherit; }
+.dato .k { color: var(--muted); font-size: 15px; }
+.dato .v { font-weight: 500; overflow-wrap: anywhere; }
+.dato .v.vacio { color: var(--muted); font-weight: 400; font-style: italic; }
+.estado { margin: 0; min-height: 1.5em; color: var(--accent); font-weight: 500; }
+details summary { cursor: pointer; color: var(--muted); }
+details textarea { margin-top: 10px; font-size: 14px; min-height: 200px; }
+
+@media (max-width: 420px) { .dato { grid-template-columns: 1fr; gap: 2px; } .btn { padding: 13px 18px; } }
+@media (prefers-reduced-motion: reduce) { .paso { animation: none; } .progreso span, .op { transition: none; } }
+</style>
+</head>
+<body>
+<div class="progreso" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0"><span id="linea"></span></div>
+<header class="top">
+  <strong>Relevamiento</strong>
+  <span class="cuenta" id="cuenta" aria-hidden="true"></span>
+</header>
+<main class="escena" id="app"></main>
+
+<script>
+(() => {
+  'use strict';
+
+  // Número de WhatsApp que recibe las respuestas, con código de país y sin signos
+  // (ej.: '5493794123456'). Vacío: quien responde elige el chat al enviar.
+  const WHATSAPP = '';
+  // Supabase: las respuestas se guardan en la tabla public.relevamientos (ver
+  // supabase.sql). La clave es la «anon» o «publishable» del proyecto; nunca la
+  // «service_role». Sin clave, o si el envío falla, se ofrece WhatsApp.
+  const SUPABASE_URL = 'https://oygtlftefyvlqkrmulbb.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_pni97W0QRWLL3xTM77-GVQ_KNmcNUlt';
+  const CLAVE = 'relevamiento_club_v1';
+  const NS = 'No lo sé';
+
+  const P = [
+    { id: 'socios', grupo: 'Socios', corto: 'Socios hoy', t: '¿Cuántos socios tiene hoy el club?', ayuda: 'Una estimación alcanza.', tipo: 'una',
+      ops: ['Menos de 500', '500 a 1.500', '1.500 a 5.000', 'Más de 5.000', NS] },
+    { id: 'aldia', grupo: 'Socios', corto: 'Socios al día', t: '¿Cuántos de ellos están al día con la cuota?', tipo: 'una',
+      ops: ['Casi todos', 'Más de la mitad', 'Cerca de la mitad', 'Menos de la mitad', NS] },
+    { id: 'padron', grupo: 'Socios', corto: 'Padrón', t: '¿Dónde está hoy el padrón de socios?', tipo: 'una', otra: true,
+      ops: ['En planillas de Excel', 'En un sistema', 'En papel o fichas', 'Repartido entre varios'] },
+    { id: 'familia', grupo: 'Socios', corto: 'Grupo familiar', t: '¿Existe una cuota para el grupo familiar?', tipo: 'una',
+      ops: ['Sí, con descuento', 'Sí, sin descuento', 'No, pero la queremos', 'No'] },
+    { id: 'cobro', grupo: 'Cobranza', corto: 'Cómo se cobra', t: '¿Cómo se cobra hoy la cuota?', ayuda: 'Marque todas las que se usan.', tipo: 'varias', otra: true,
+      ops: ['En la sede, en efectivo', 'Con cobrador a domicilio', 'Por transferencia', 'Por débito automático', 'Con Mercado Pago u otra billetera'] },
+    { id: 'banco', grupo: 'Cobranza', corto: 'Banco Credicoop', t: '¿El club ya opera con Banco Credicoop?', tipo: 'una',
+      ops: ['Sí, y usamos Sipagos', 'Sí, pero sin Sipagos', 'No, operamos con otro banco', NS] },
+    { id: 'atraso', grupo: 'Cobranza', corto: 'Socio atrasado', t: '¿Qué pasa hoy cuando un socio se atrasa?', tipo: 'una', otra: true,
+      ops: ['Nada, sigue como socio', 'Pierde beneficios hasta pagar', 'Se lo da de baja a los meses', 'Depende de cada caso'] },
+    { id: 'control', grupo: 'Accesos', corto: 'Dónde se controla', t: '¿Dónde se controla que el socio esté al día?', ayuda: 'Marque todas las que correspondan.', tipo: 'varias',
+      ops: ['En el ingreso a los partidos', 'En la sede', 'En las actividades y deportes', 'Hoy no se controla'] },
+    { id: 'puerta', grupo: 'Accesos', corto: 'Deuda en la puerta', t: 'Un socio con deuda llega a la puerta. ¿Qué debería pasar?', tipo: 'una',
+      ops: ['No entra', 'Entra, pero se le avisa', 'Puede pagar ahí y entrar', 'A definir'] },
+    { id: 'entradas', grupo: 'Entradas', corto: 'Venta de entradas', t: '¿Cómo se venden hoy las entradas?', ayuda: 'Marque todas las que se usan.', tipo: 'varias',
+      ops: ['En boletería el día del partido', 'Anticipadas en la sede', 'Online', 'No se venden entradas'] },
+    { id: 'socioentra', grupo: 'Entradas', corto: 'El socio en los partidos', t: '¿El socio paga entrada en los partidos?', tipo: 'una',
+      ops: ['Entra gratis', 'Paga con descuento', 'Paga igual que todos', 'Depende del partido'] },
+    { id: 'alquiler', grupo: 'Instalaciones', corto: 'Se alquila', t: '¿Qué instalaciones alquila el club?', ayuda: 'Marque todas las que correspondan.', tipo: 'varias', otra: true,
+      ops: ['Canchas', 'Quincho', 'Salón', 'Ninguna'] },
+    { id: 'prioridad', grupo: 'Prioridades', corto: 'Lo primero', t: 'Si en tres meses solo pudiera funcionar una cosa, ¿cuál elige?', tipo: 'una',
+      ops: ['Cobrar las cuotas online', 'Que la gente se asocie online', 'Carnet digital y control de ingreso', 'Entradas digitales', 'Ver la recaudación en un panel', 'Beneficios en comercios'] },
+    { id: 'numeros', grupo: 'Prioridades', corto: 'Números del mes', t: '¿Qué quiere ver la Comisión todos los meses?', ayuda: 'Elija hasta tres.', tipo: 'varias', max: 3,
+      ops: ['Recaudación del mes', 'Socios al día', 'Morosidad', 'Altas y bajas de socios', 'Ingresos por entradas', 'Ingresos por alquileres'] },
+  ];
+  const FIN = P.length;        // datos de quien responde
+  const RESUMEN = P.length + 1;
+
+  const $ = (s) => document.querySelector(s);
+  const app = $('#app');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const dos = (n) => String(n).padStart(2, '0');
+
+  const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const n = (Math.random() * 16) | 0; return (c === 'x' ? n : (n & 3) | 8).toString(16);
+  }));
+  const vacio = () => ({ i: -1, r: {}, cid: nuevoId(), enviado: false });
+  let st = vacio();
+  let fallo = false;   // el envío a Supabase no salió: se ofrece WhatsApp
+  let enviando = false;
+
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(st)); } catch { /* sin memoria: sigue andando */ } };
+  const leer = () => { try { return JSON.parse(localStorage.getItem(CLAVE)) || null; } catch { return null; } };
+
+  const elegidas = (q) => q.tipo === 'una' ? (st.r[q.id] ? [st.r[q.id]] : []) : (st.r[q.id] || []);
+  const respondida = (q) => elegidas(q).length > 0;
+  const valor = (q) => elegidas(q).map((o) => (o === 'Otra' ? (st.r[q.id + '_otra'] || '').trim() || 'Otra' : o)).join(', ');
+  const cuantas = () => P.filter(respondida).length;
+
+  function mensaje() {
+    const quien = [st.r.nombre, st.r.cargo].map((x) => (x || '').trim()).filter(Boolean).join(', ');
+    const lineas = ['*Relevamiento del club*'];
+    if (quien) lineas.push('Responde: ' + quien);
+    lineas.push('');
+    P.forEach((q, n) => lineas.push(`${n + 1}. ${q.corto}: ${respondida(q) ? valor(q) : 'sin responder'}`));
+    const c = (st.r.comentario || '').trim();
+    if (c) lineas.push('', 'Comentario: ' + c);
+    return lineas.join('\n');
+  }
+
+  // ---- Pantallas ----
+  function portada() {
+    const hay = cuantas() > 0;
+    return `<section class="paso">
+      <p class="eyebrow">Club Sportivo Corrientes</p>
+      <h1 class="titulo titulo--xl" id="tit" tabindex="-1">Preguntas para armar la plataforma del club</h1>
+      <p class="bajada">Son de opción y se responden en unos tres minutos. Con sus respuestas ajustamos la propuesta a cómo funciona hoy el club. Si no sabe alguna, puede saltarla.</p>
+      <div class="nav">
+        <button type="button" class="btn btn--primario" data-acc="empezar">${hay ? 'Continuar' : 'Empezar'}</button>
+        ${hay ? `<button type="button" class="link" data-acc="reiniciar">Empezar de nuevo</button>` : ''}
+      </div>
+      ${hay ? `<p class="ayuda">Guardamos lo que ya había respondido: ${cuantas()} de ${P.length}.</p>` : ''}
+    </section>`;
+  }
+
+  function pregunta(q, n) {
+    const sel = elegidas(q);
+    const ops = q.otra ? [...q.ops, 'Otra'] : q.ops;
+    const una = q.tipo === 'una';
+    return `<section class="paso">
+      <p class="eyebrow"><span class="num">${dos(n + 1)}</span>${esc(q.grupo)}</p>
+      <h2 class="titulo" id="tit" tabindex="-1">${esc(q.t)}</h2>
+      ${q.ayuda ? `<p class="ayuda">${esc(q.ayuda)}</p>` : ''}
+      <div class="ops" role="${una ? 'radiogroup' : 'group'}" aria-labelledby="tit">
+        ${ops.map((o, k) => `<button type="button" class="op" role="${una ? 'radio' : 'checkbox'}" aria-checked="${sel.includes(o)}" data-op="${esc(o)}"><span class="marca"><span>${k + 1}</span></span><span>${esc(o)}</span></button>`).join('')}
+      </div>
+      ${q.otra ? `<div class="campo" id="campo-otra" ${sel.includes('Otra') ? '' : 'hidden'}>
+        <label class="label" for="otra">¿Cuál?</label>
+        <input class="input" id="otra" type="text" maxlength="120" value="${esc(st.r[q.id + '_otra'] || '')}">
+      </div>` : ''}
+      <div class="nav">
+        <button type="button" class="btn btn--fantasma" data-acc="atras">Atrás</button>
+        <span class="hueco"></span>
+        <button type="button" class="link" data-acc="saltar">Saltar</button>
+        <button type="button" class="btn btn--primario" data-acc="seguir" ${respondida(q) ? '' : 'disabled'}>Seguir</button>
+      </div>
+    </section>`;
+  }
+
+  function cierre() {
+    return `<section class="paso">
+      <p class="eyebrow"><span class="num">${dos(P.length + 1)}</span>Último paso</p>
+      <h2 class="titulo" id="tit" tabindex="-1">¿Quién responde?</h2>
+      <div class="campos">
+        <div class="campo"><label class="label" for="nombre">Nombre</label><input class="input" id="nombre" type="text" maxlength="80" autocomplete="name" value="${esc(st.r.nombre || '')}"></div>
+        <div class="campo"><label class="label" for="cargo">Cargo en el club</label><input class="input" id="cargo" type="text" maxlength="80" placeholder="Ej.: tesorero" value="${esc(st.r.cargo || '')}"></div>
+      </div>
+      <div class="campo"><label class="label" for="comentario">¿Algo más que debamos saber? Opcional</label>
+        <textarea class="input" id="comentario" maxlength="400" placeholder="Una fecha importante, un problema que no preguntamos…">${esc(st.r.comentario || '')}</textarea></div>
+      <div class="nav">
+        <button type="button" class="btn btn--fantasma" data-acc="atras">Atrás</button>
+        <span class="hueco"></span>
+        <button type="button" class="btn btn--primario" data-acc="seguir">Ver resumen</button>
+      </div>
+    </section>`;
+  }
+
+  function payload() {
+    const respuestas = {};
+    P.forEach((q) => { respuestas[q.id] = respondida(q) ? valor(q) : null; });
+    const corto = (x, n) => (x || '').trim().slice(0, n) || null;
+    return { client_id: st.cid, nombre: corto(st.r.nombre, 80), cargo: corto(st.r.cargo, 80), comentario: corto(st.r.comentario, 400), respuestas };
+  }
+
+  /** true = quedó guardado (o ya lo estaba). */
+  async function mandar() {
+    if (!SUPABASE_KEY) return false;
+    try {
+      const ctrl = new AbortController();
+      const corte = setTimeout(() => ctrl.abort(), 12000);
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/relevamientos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, Prefer: 'return=minimal' },
+        body: JSON.stringify(payload()), signal: ctrl.signal,
+      });
+      clearTimeout(corte);
+      if (!res.ok && res.status !== 409) console.warn('[relevamiento] rechazo del servidor', res.status);
+      return res.ok || res.status === 409;
+    } catch { return false; }
+  }
+
+  async function enviar() {
+    if (enviando || st.enviado) return;
+    enviando = true;
+    const b = $('[data-acc="enviar"]');
+    if (b) { b.disabled = true; b.textContent = 'Enviando…'; }
+    const ok = await mandar();
+    enviando = false;
+    if (ok) st.enviado = true; else fallo = true;
+    render();
+  }
+
+  function resumen() {
+    const base = WHATSAPP ? `https://wa.me/${WHATSAPP}?text=` : 'https://api.whatsapp.com/send?text=';
+    const txt = mensaje();
+    const directo = SUPABASE_KEY && !fallo;
+    const wa = `<a class="btn btn--acento" id="wa" href="${base}${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`;
+    const copiar = `<button type="button" class="btn btn--fantasma" data-acc="copiar">Copiar respuestas</button>`;
+    const cabeza = st.enviado
+      ? `<h2 class="titulo titulo--xl" id="tit" tabindex="-1">Respuestas recibidas</h2>
+         <p class="bajada">Gracias. Ya las tenemos; con esto ajustamos la propuesta para el club.</p>
+         <div class="nav">${copiar}</div>`
+      : directo
+      ? `<h2 class="titulo titulo--xl" id="tit" tabindex="-1">Falta enviarlas</h2>
+         <p class="bajada">Revise sus respuestas y envíelas.</p>
+         <div class="nav"><button type="button" class="btn btn--acento" data-acc="enviar">Enviar respuestas</button></div>`
+      : `<h2 class="titulo titulo--xl" id="tit" tabindex="-1">Falta enviarlas</h2>
+         <p class="bajada">${fallo ? 'No pudimos enviarlas desde aquí. Envíelas por WhatsApp: ' : 'Revise sus respuestas y envíelas por WhatsApp. '}se abre un mensaje ya escrito; solo tiene que elegir el chat y tocar enviar.</p>
+         <div class="nav">${wa}${fallo && SUPABASE_KEY ? `<button type="button" class="btn btn--fantasma" data-acc="reintentar">Reintentar</button>` : ''}${copiar}</div>`;
+    return `<section class="paso">
+      <p class="eyebrow">${cuantas()} de ${P.length} respondidas</p>
+      ${cabeza}
+      <p class="estado" id="estado" role="status"></p>
+      <div class="datos">
+        ${P.map((q, n) => `<button type="button" class="dato" ${st.enviado ? 'disabled' : `data-ir="${n}" aria-label="Cambiar: ${esc(q.corto)}"`}><span class="k">${esc(q.corto)}</span><span class="v ${respondida(q) ? '' : 'vacio'}">${respondida(q) ? esc(valor(q)) : 'Sin responder'}</span></button>`).join('')}
+      </div>
+      ${st.enviado ? '' : '<p class="ayuda">Toque una respuesta para cambiarla.</p>'}
+      <details><summary>Ver el texto de las respuestas</summary>
+        <textarea class="input" id="texto" readonly>${esc(txt)}</textarea></details>
+    </section>`;
+  }
+
+  function render(foco = true) {
+    const i = st.i;
+    app.innerHTML = i < 0 ? portada() : i < FIN ? pregunta(P[i], i) : i === FIN ? cierre() : resumen();
+    const hechos = i < 0 ? 0 : Math.min(i, FIN + 1);
+    $('#linea').style.setProperty('--p', hechos / (FIN + 1));
+    $('.progreso').setAttribute('aria-valuenow', hechos);
+    $('#cuenta').textContent = i < 0 ? '3 minutos' : i <= FIN ? `${dos(i + 1)} / ${dos(FIN + 1)}` : 'Resumen';
+    if (foco) { const t = $('#tit'); if (t) t.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+    guardar();
+  }
+
+  const ir = (i) => { st.i = Math.max(-1, Math.min(RESUMEN, i)); render(); };
+
+  function elegir(q, o) {
+    if (q.tipo === 'una') {
+      st.r[q.id] = o;
+    } else {
+      let a = st.r[q.id] || [];
+      const exclusiva = (x) => x === NS || /^(Ninguna|Hoy no|No se venden)/.test(x);
+      if (a.includes(o)) a = a.filter((x) => x !== o);
+      else if (exclusiva(o)) a = [o];
+      else { a = a.filter((x) => !exclusiva(x)); if (!q.max || a.length < q.max) a.push(o); }
+      st.r[q.id] = a;
+    }
+    const sel = elegidas(q);
+    app.querySelectorAll('.op').forEach((b) => b.setAttribute('aria-checked', sel.includes(b.dataset.op)));
+    const campo = $('#campo-otra');
+    if (campo) { campo.hidden = !sel.includes('Otra'); if (o === 'Otra' && !campo.hidden) $('#otra').focus(); }
+    $('[data-acc="seguir"]').disabled = !respondida(q);
+    guardar();
+    if (q.tipo === 'una' && o !== 'Otra') { const de = st.i; setTimeout(() => { if (st.i === de) ir(de + 1); }, 230); }
+  }
+
+  app.addEventListener('click', (e) => {
+    const op = e.target.closest('[data-op]');
+    if (op) return elegir(P[st.i], op.dataset.op);
+    const salto = e.target.closest('[data-ir]');
+    if (salto) return ir(+salto.dataset.ir);
+    const acc = e.target.closest('[data-acc]')?.dataset.acc;
+    if (!acc) return;
+    if (acc === 'empezar') { const n = P.findIndex((q) => !respondida(q)); ir(n < 0 ? FIN : n); }
+    else if (acc === 'reiniciar') { st = vacio(); fallo = false; render(); }
+    else if (acc === 'enviar') enviar();
+    else if (acc === 'reintentar') { fallo = false; render(false); enviar(); }
+    else if (acc === 'atras') ir(st.i - 1);
+    else if (acc === 'seguir' || acc === 'saltar') ir(st.i + 1);
+    else if (acc === 'copiar') {
+      const fin = (ok) => { $('#estado').textContent = ok ? 'Respuestas copiadas. Péguelas en un mensaje y envíelas.' : 'No se pudo copiar. Abra «Ver el texto de las respuestas» y cópielo desde ahí.'; };
+      try { navigator.clipboard.writeText(mensaje()).then(() => fin(true), () => fin(false)); } catch { fin(false); }
+    }
+  });
+
+  app.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el.id === 'otra') st.r[P[st.i].id + '_otra'] = el.value;
+    else if (['nombre', 'cargo', 'comentario'].includes(el.id)) st.r[el.id] = el.value;
+    guardar();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const enCampo = /^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+    if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && !e.target.closest('button, a, summary')) {
+      const b = $('[data-acc="seguir"], [data-acc="empezar"]');
+      if (b && !b.disabled) { e.preventDefault(); b.click(); }
+    } else if (!enCampo && st.i >= 0 && st.i < FIN && /^[1-9]$/.test(e.key)) {
+      const b = app.querySelectorAll('.op')[+e.key - 1];
+      if (b) b.click();
+    }
+  });
+
+  function arrancar(d) {
+    const previo = d && d.r && Object.keys(d.r).length ? d : leer();
+    if (previo && previo.r) st = { i: d && d.r ? (previo.i ?? -1) : -1, r: previo.r, cid: previo.cid || nuevoId(), enviado: !!previo.enviado };
+    if (st.enviado) st.i = RESUMEN;
+    render(false);
+  }
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => st);
+  if (hot && hot.ready) hot.ready(arrancar); else arrancar((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
