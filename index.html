@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Preguntas para la Comisión Directiva</title>
-<meta name="claude:search" content="Cuestionario breve para un directivo de un club deportivo: catorce preguntas de opción, una por pantalla, sobre socios, cobro de cuotas, accesos, entradas y prioridades. Al terminar arma un resumen de las respuestas para enviar por WhatsApp o copiar. Formulario de relevamiento, encuesta paso a paso, en español.">
+<title>Relevamiento para plataforma tecnológica del club</title>
+<meta name="claude:search" content="Cuestionario breve para un directivo de un club deportivo: catorce preguntas de opción, una por pantalla, sobre socios, cobro de cuotas, accesos, entradas y prioridades. Los campos de texto se pueden dictar con el micrófono. Al terminar guarda las respuestas y ofrece enviarlas por WhatsApp o copiarlas. Formulario de relevamiento, encuesta paso a paso, en español.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
@@ -89,6 +89,12 @@ h1:focus, h2:focus { outline: none; }
 .campo { display: flex; flex-direction: column; gap: 6px; }
 .campos { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .label { font-size: 14px; font-weight: 600; color: var(--muted); }
+.fila-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.mic { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); font-size: 14px; font-weight: 600; }
+.mic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.mic[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-wash); }
+.aviso-mic { margin: 0; font-size: 14px; color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .mic[aria-pressed="true"] svg { animation: latido 1.1s ease-in-out infinite; } @keyframes latido { 50% { opacity: 0.3; } } }
 .input { width: 100%; padding: 13px 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; }
 .input:focus { outline: none; border-color: var(--accent); }
 textarea.input { resize: vertical; min-height: 96px; }
@@ -205,6 +211,51 @@ details textarea { margin-top: 10px; font-size: 14px; min-height: 200px; }
     return lineas.join('\n');
   }
 
+  // ---- Dictado (si el navegador lo tiene: Chrome, Safari reciente) ----
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  const mic = (para) => Rec ? `<button type="button" class="mic" data-acc="dictar" data-para="${para}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dictar</span></button>` : '';
+  const pararDictado = () => { if (rec) { try { rec.stop(); } catch { /* ya estaba cortado */ } } };
+
+  async function dictar(btn) {
+    if (rec) { rec.stop(); return; }
+    const campo = $('#' + btn.dataset.para);
+    const aviso = $('#aviso-mic');
+    const decir = (t) => { if (aviso) { aviso.textContent = t; aviso.hidden = !t; } };
+    const sinPermiso = 'El navegador no dio permiso para el micrófono. Puede escribirlo.';
+    try {
+      const permiso = await navigator.permissions?.query({ name: 'microphone' });
+      if (permiso?.state === 'denied') { decir(sinPermiso); return; }
+    } catch { /* sin Permissions API: se intenta igual */ }
+    const r = new Rec();
+    r.lang = 'es-AR'; r.interimResults = true; r.continuous = true;
+    const base = campo.value ? campo.value.replace(/\s*$/, ' ') : '';
+    let oyo = false, fallo = false;
+    const fin = () => { if (rec === r) rec = null; btn.setAttribute('aria-pressed', 'false'); btn.lastElementChild.textContent = 'Dictar'; };
+    r.onresult = (e) => {
+      oyo = true; decir('');
+      let texto = '';
+      for (let k = 0; k < e.results.length; k++) texto += e.results[k][0].transcript;
+      campo.value = (base + texto).slice(0, campo.maxLength > 0 ? campo.maxLength : 400);
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    r.onend = () => { if (!oyo && !fallo) decir('No pudimos escucharlo. Revise el permiso del micrófono o escríbalo.'); fin(); };
+    r.onerror = (e) => {
+      fallo = true;
+      decir(({
+        'not-allowed': sinPermiso, 'service-not-allowed': sinPermiso,
+        'no-speech': 'No escuchamos nada. Toque «Dictar» y hable cerca del teléfono.',
+        'audio-capture': 'No encontramos un micrófono. Puede escribirlo.',
+        'network': 'El dictado necesita conexión. Puede escribirlo.',
+      })[e.error] || 'No pudimos usar el dictado. Puede escribirlo.');
+      fin();
+    };
+    try {
+      r.start(); rec = r; decir('');
+      btn.setAttribute('aria-pressed', 'true'); btn.lastElementChild.textContent = 'Escuchando… toque para terminar';
+    } catch { decir('No pudimos usar el dictado en este navegador. Puede escribirlo.'); fin(); }
+  }
+
   // ---- Pantallas ----
   function portada() {
     const hay = cuantas() > 0;
@@ -232,8 +283,9 @@ details textarea { margin-top: 10px; font-size: 14px; min-height: 200px; }
         ${ops.map((o, k) => `<button type="button" class="op" role="${una ? 'radio' : 'checkbox'}" aria-checked="${sel.includes(o)}" data-op="${esc(o)}"><span class="marca"><span>${k + 1}</span></span><span>${esc(o)}</span></button>`).join('')}
       </div>
       ${q.otra ? `<div class="campo" id="campo-otra" ${sel.includes('Otra') ? '' : 'hidden'}>
-        <label class="label" for="otra">¿Cuál?</label>
+        <div class="fila-label"><label class="label" for="otra">¿Cuál?</label>${mic('otra')}</div>
         <input class="input" id="otra" type="text" maxlength="120" value="${esc(st.r[q.id + '_otra'] || '')}">
+        <p class="aviso-mic" id="aviso-mic" role="status" hidden></p>
       </div>` : ''}
       <div class="nav">
         <button type="button" class="btn btn--fantasma" data-acc="atras">Atrás</button>
@@ -252,8 +304,9 @@ details textarea { margin-top: 10px; font-size: 14px; min-height: 200px; }
         <div class="campo"><label class="label" for="nombre">Nombre</label><input class="input" id="nombre" type="text" maxlength="80" autocomplete="name" value="${esc(st.r.nombre || '')}"></div>
         <div class="campo"><label class="label" for="cargo">Cargo en el club</label><input class="input" id="cargo" type="text" maxlength="80" placeholder="Ej.: tesorero" value="${esc(st.r.cargo || '')}"></div>
       </div>
-      <div class="campo"><label class="label" for="comentario">¿Algo más que debamos saber? Opcional</label>
-        <textarea class="input" id="comentario" maxlength="400" placeholder="Una fecha importante, un problema que no preguntamos…">${esc(st.r.comentario || '')}</textarea></div>
+      <div class="campo"><div class="fila-label"><label class="label" for="comentario">¿Algo más que debamos saber? Opcional</label>${mic('comentario')}</div>
+        <textarea class="input" id="comentario" maxlength="400" placeholder="${Rec ? 'Escríbalo, o toque «Dictar» y cuéntelo hablando…' : 'Una fecha importante, un problema que no preguntamos…'}">${esc(st.r.comentario || '')}</textarea>
+        <p class="aviso-mic" id="aviso-mic" role="status" hidden></p></div>
       <div class="nav">
         <button type="button" class="btn btn--fantasma" data-acc="atras">Atrás</button>
         <span class="hueco"></span>
@@ -328,6 +381,7 @@ details textarea { margin-top: 10px; font-size: 14px; min-height: 200px; }
   }
 
   function render(foco = true) {
+    pararDictado();
     const i = st.i;
     app.innerHTML = i < 0 ? portada() : i < FIN ? pregunta(P[i], i) : i === FIN ? cierre() : resumen();
     const hechos = i < 0 ? 0 : Math.min(i, FIN + 1);
@@ -370,6 +424,7 @@ details textarea { margin-top: 10px; font-size: 14px; min-height: 200px; }
     if (acc === 'empezar') { const n = P.findIndex((q) => !respondida(q)); ir(n < 0 ? FIN : n); }
     else if (acc === 'reiniciar') { st = vacio(); fallo = false; render(); }
     else if (acc === 'enviar') enviar();
+    else if (acc === 'dictar') dictar(e.target.closest('[data-acc]'));
     else if (acc === 'reintentar') { fallo = false; render(false); enviar(); }
     else if (acc === 'atras') ir(st.i - 1);
     else if (acc === 'seguir' || acc === 'saltar') ir(st.i + 1);
